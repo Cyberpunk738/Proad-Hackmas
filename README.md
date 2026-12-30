@@ -40,3 +40,34 @@ manufacturing approval is implied; human design review remains required.
   repair, LLM planning, and the existing Proad UI are not integrated yet.
 - The Sprite endpoint remains private. Do not expose the connector to untrusted
   code or make the Sprite public without explicit authorization.
+
+## Integrated Proad engine and workspace (December 30)
+
+The existing Proad CAD, routing, import, revision, and verification modules are
+vendored in `engine/` with their original MIT license. Existing code is
+explicitly distinguished from the new Hack-mas Sprite agent, connector,
+persistent orchestration, workspace and integration tests.
+
+Run the private workspace with KiCad 9, its system Python bindings and
+`kicad-templates` installed:
+
+```sh
+GITHUB_CONNECTION_ID=<connector-id> PORT=8080 /usr/bin/python3 workspace.py
+```
+
+The workspace supports uploaded two-layer KiCad boards and optional matching
+project files, inspection, bounded connector relocation and verified routing,
+and generation of the engine's two supported I²C designs. It persists run
+summaries, traces, previews and verified downloadable artifacts. The GitHub
+report is opt-in and restricted to this repository. Keep the Sprite's URL
+authentication enabled. No public multi-tenant authentication is implemented.
+
+```sh
+python3 -m unittest discover -s tests -v
+/usr/bin/python3 tests/external_boards.py external-results.json
+```
+
+The external tests fetch pinned public Git blobs, verify hashes, inspect two
+real-world designs, and attempt a bounded connector move. Rejection is a valid
+safety outcome, not a successful repair. The third-party designs are not
+vendored in this repository.
