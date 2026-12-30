@@ -77,6 +77,10 @@ def execute(run, payload):
             job.execute()
             summary["engine_status"] = job.status
             summary["verification"] = job.report
+            if job.report:
+                repairs=job.report.get("repairs", [])
+                summary["before_findings"]=repairs[0]["violations_before"] if repairs else 0
+                summary["after_findings"]=job.report["drc"]["violations"]
             if job.status != "passed":
                 raise RuntimeError("Generation failed: " + job.events[-1].get("message", "unknown error"))
             release = job.directory / "release"
@@ -109,11 +113,15 @@ def execute(run, payload):
                 event(run, "Revision verified", new_findings=review["drc_changes"]["new"])
         summary["status"] = "complete"
         if payload.get("publish_report"):
-            issue = github("/repos/Cyberpunk738/Proad-Hackmas/issues", {"title": "Engineering run " + run.name[:8],
-                "body": "Private Proad-Hackmas engineering report. Candidate is not manufacturing approval.\n\n```json\n" +
-                    json.dumps({k:v for k,v in summary.items() if k != "findings"},indent=2)[:50000]+"\n```"})
-            summary["issue_url"] = issue.get("html_url")
-            event(run, "GitHub report published", issue=summary["issue_url"])
+            try:
+                issue = github("/repos/Cyberpunk738/Proad-Hackmas/issues", {"title": "Engineering run " + run.name[:8],
+                    "body": "Private Proad-Hackmas engineering report. Candidate is not manufacturing approval.\n\n```json\n" +
+                        json.dumps({k:v for k,v in summary.items() if k != "findings"},indent=2)[:50000]+"\n```"})
+                summary["issue_url"] = issue.get("html_url")
+                event(run, "GitHub report published", issue=summary["issue_url"])
+            except (OSError, ValueError) as exc:
+                summary["publish_error"]=str(exc)[:300]
+                event(run, "GitHub report not published", error=summary["publish_error"])
     except (InspectionError, ValueError, RuntimeError, OSError) as exc:
         summary.update(status="failed", error=str(exc)[:1000])
         if isinstance(exc, InspectionError) and exc.review:
@@ -183,6 +191,17 @@ class Handler(BaseHTTPRequestHandler):
             run=ROOT/m[1]; name=m[2] or "summary.json"
             f=run/name
             if name not in FILES or not f.is_file():return self.send({"error":"Not found"},404)
+            if name=="trace.json":
+                trace=read_json(f)
+                audit=run/"engine-run"/"audit.jsonl"
+                if audit.is_file():
+                    for line in audit.read_text().splitlines():
+                        try:
+                            v=json.loads(line)
+                            trace.append({"time":v["time"],"action":v["stage"]+" · "+v["message"]})
+                        except (KeyError,ValueError):pass
+                    trace.sort(key=lambda e:e["time"])
+                return self.send(trace)
             mime="application/json" if name.endswith(".json") else "image/svg+xml" if name.endswith(".svg") else "application/zip"
             return self.send(f.read_bytes(),mime=mime,name=name if name.endswith(".zip") else None)
         return self.send({"error":"Not found"},404)
