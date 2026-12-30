@@ -38,6 +38,7 @@ def choose(spec, options, timeout=45):
                                      "required":["choice"],"additionalProperties":False}))
         command=["codex","exec","--skip-git-repo-check","--ephemeral","--ignore-user-config",
                  "--ignore-rules","--sandbox","read-only","--disable","shell_tool",
+                 "--disable","apps","--disable","skill_search",
                  "-c","approval_policy=\"never\"","-c","web_search=\"disabled\"",
                  "--color","never","--cd",tmp,"--output-schema",str(schema),
                  "--output-last-message",str(output),prompt]
