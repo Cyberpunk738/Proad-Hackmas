@@ -3,8 +3,8 @@
 A new isolated hardware-review agent built for Hack-mas 2026. It uses the Fly.io
 Sprites GitHub connector to retrieve KiCad boards from this repository and runs
 the KiCad 9 verification engine inside a persistent Sprite. This prototype is
-separate from the existing Proad product; it does not include its earlier
-routing/design engine or modify its production deployment.
+separate from the existing Proad product and does not modify its production
+deployment. The existing CAD engine is included with attribution in engine/.
 
 ## Quick start on a Sprite
 
@@ -35,9 +35,9 @@ manufacturing approval is implied; human design review remains required.
 
 - Only the approved Cyberpunk738/Proad-Hackmas repository is accessed.
 - The bundled board is synthetic and deliberately contains duplicate tracks;
-  real user-board validation remains to be done.
-- The repair is deterministic and narrowly scoped; routing, general electrical
-  repair, LLM planning, and the existing Proad UI are not integrated yet.
+  the external test suite also inspects two real-world boards.
+- Repairs and generation remain bounded to supported engine operations;
+  arbitrary electrical repair and the original Proad UI are not integrated.
 - The Sprite endpoint remains private. Do not expose the connector to untrusted
   code or make the Sprite public without explicit authorization.
 
@@ -71,3 +71,33 @@ The external tests fetch pinned public Git blobs, verify hashes, inspect two
 real-world designs, and attempt a bounded connector move. Rejection is a valid
 safety outcome, not a successful repair. The third-party designs are not
 vendored in this repository.
+
+## Codex repair planner
+
+The optional model planner selects one of the engine's prevalidated movement
+candidates. The engine still performs routing and independent ERC/DRC checks.
+If authentication or model selection fails, the engine falls back to rules and
+records that fact. The model does not receive raw board files or arbitrary
+user prompts. Authenticate the Codex CLI in a dedicated private directory
+using its official device login, then set `PROAD_CODEX_HOME` for the private
+workspace service. Do not commit credentials or make the workspace public.
+
+## Judge replay
+
+Prepare a public demo from a successful generated temperature sensor run:
+
+```sh
+python3 prepare_demo.py workspace-runs/<run-id> judge-demo
+PORT=8081 python3 demo_server.py
+```
+
+Register this as a separate named HTTP service in Fly.io and make **only that
+service** public. The server allows exactly seven static paths and does not
+import the engineering agent or use the GitHub connector. It replays real
+recorded events, shows before/after boards and serves the verified export.
+It cannot launch arbitrary engineering jobs or access the private workspace.
+See TEST_RESULTS.md for the actual run results and current limitations.
+
+Browser smoke tests: with Playwright and Chromium installed, set
+`WORKSPACE_URL` and/or `DEMO_URL` and run `node tests/browser_smoke.cjs`.
+Use a disposable workspace; the test creates one inspection run.

@@ -5,7 +5,7 @@ Environment: Fly.io Sprite `proad-agent`, KiCad CLI 9.0.8, system pcbnew
 
 | Check | Outcome |
 | --- | --- |
-| New agent/workspace unit tests | 10 passed |
+| New agent/workspace unit tests | 12 passed |
 | Original connector revision suite | 4 test methods passed, covering 20 cases: 12 supported offsets, 5 unsupported moves, 1 collision and 2 DRC comparisons |
 | Original temperature sensor generation | First DRC attempt 1 violation; repair selected from finding; second attempt passed ERC, DRC, topology and geometry; Gerbers, drill, BOM and 2D plot exported |
 | 3D assembled preview | Not available: original model assets not imported |
@@ -33,7 +33,20 @@ supported Sprite KiCad 9 run passed. Preserve the KiCad 9 version for the demo.
 
 ## Remaining before submission
 
-Actual model-assisted planning must be enabled and tested (current successful
-repair is rule-based). Public demo access needs a separate least-privilege
-design; this private development workspace can access the GitHub connector.
-Record a truthful demo and document which code existed before Hack-mas.
+The bounded Codex CLI planner and choice validation tests are implemented.
+Live model authentication and an actual model-assisted generation remain
+pending; the recorded public evidence is rule-based. The separate judge-demo
+HTTP service is public while the private workspace is authenticated, according
+to Fly.io service discovery. The public replay is made from the successful
+Sprite run with 49 events, 1 to 0 DRC findings and two attempts. Browser smoke
+tests are supplied, but local Chromium could not start in this environment.
+Existing CAD engine provenance is documented; do not claim it was invented
+during the event.
+
+## Public service verification
+External HTTPS: demo root and run JSON returned 200, private history endpoint
+on the demo returned 404, and unauthenticated private workspace health
+redirected (302). On the Sprite all seven fixed routes returned 200;
+four private source/API paths returned 404; POST returned 405. The design
+ZIP contains 21 entries and passed CRC integrity checks. The private health
+endpoint passed from inside the Sprite.

@@ -18,6 +18,7 @@ sys.path.insert(0, str(HERE / "engine"))
 import proad
 from kicad_import import InspectionError, inspect_board, revise_board
 from agent import fetch_board, github
+from codex_planner import validate_choice
 
 ROOT = Path(os.environ.get("PROAD_WORKSPACE_RUNS", HERE / "workspace-runs")).resolve()
 MAX_REQUEST = 9 * 1024 * 1024
@@ -64,6 +65,17 @@ def brief(payload):
     proad.brief_spec(text)
     return text
 
+class ConnectedRun(proad.Run):
+    planner_name = "codex"
+    def choose_model_repair(self, spec, options, room, env, attempt):
+        self.guard()
+        request=room/"codex-request.json"
+        request.write_text(json.dumps({"spec":spec,"options":options,"timeout":45}))
+        code=self.command([sys.executable,str(HERE/"codex_planner.py"),str(request)],
+                          room,env,attempt,"codex-planner",tool_timeout=50)
+        if code:raise ValueError("Connected model could not select a valid move")
+        return validate_choice(json.loads((room/"codex-planner.log").read_text()),options)
+
 def execute(run, payload):
     op = payload["operation"]
     summary = {"id": run.name, "operation": op, "status": "running", "created": stamp()}
@@ -73,7 +85,9 @@ def execute(run, payload):
         if op == "generate":
             b = brief(payload)
             event(run, "Design, route, verify and export", engine="Proad")
-            job = proad.Run(run / "engine-run", b)
+            model_enabled=bool(os.environ.get("PROAD_CODEX_HOME"))
+            summary["model_enabled"]=model_enabled
+            job = ConnectedRun(run / "engine-run", b, model="codex" if model_enabled else None, timeout=180)
             job.execute()
             summary["engine_status"] = job.status
             summary["verification"] = job.report

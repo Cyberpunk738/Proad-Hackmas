@@ -387,7 +387,7 @@ class Run:
                             self.guard()
                             try:
                                 choice = self.choose_model_repair(spec, options, room, env, attempt)
-                                planner = "local-model"
+                                planner = getattr(self, "planner_name", "local-model")
                             except (Failed, OSError, ValueError, TypeError, KeyError) as model_error:
                                 self.event("Local model unavailable; using the rule-based repair",
                                            reason=type(model_error).__name__)
