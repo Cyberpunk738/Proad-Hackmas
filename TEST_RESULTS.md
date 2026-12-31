@@ -31,11 +31,11 @@ The local workspace used KiCad 10.0.8 and passed inspection of both external
 boards but the original design generator encountered 16 ERC findings; the
 supported Sprite KiCad 9 run passed. Preserve the KiCad 9 version for the demo.
 
-## Remaining before submission
+## Optional model and submission status
 
 The bounded Codex CLI planner and choice validation tests are implemented.
-Live model authentication and an actual model-assisted generation remain
-pending; the recorded public evidence is rule-based. The separate judge-demo
+The optional live model is deliberately disabled for submission; the recorded
+public evidence is rule-based. No Codex authorization is required. The separate judge-demo
 HTTP service is public while the private workspace is authenticated, according
 to Fly.io service discovery. The public replay is made from the successful
 Sprite run with 49 events, 1 to 0 DRC findings and two attempts. Browser smoke
@@ -50,3 +50,25 @@ redirected (302). On the Sprite all seven fixed routes returned 200;
 four private source/API paths returned 404; POST returned 405. The design
 ZIP contains 21 entries and passed CRC integrity checks. The private health
 endpoint passed from inside the Sprite.
+
+## Final checks — December 31, 2026
+
+- 13 local unit/integration test methods passed, including real HTTP KiCad
+  upload, DRC findings, SVG preview, trace, history, unsupported operation
+  rejection, blocked cross-origin request, and missing artifact rejection.
+- Public HTTPS smoke test passed: all seven routes, 49 actual recorded events,
+  21 ZIP entries and archive integrity, exact PCB SHA-256 and matching SVG
+  exports. The private history/source paths returned 404 and POST returned
+  405; the private workspace required authentication.
+- Desktop browser: live demo loaded, before/after selection worked, 49-event
+  replay completed and final SVG rendered. Desktop had no horizontal overflow.
+- Mobile viewport automated check could not be run in the available browser
+  environment; responsive CSS is present but not verified on a physical phone.
+- The private deployed workspace was API-tested previously; final local HTTP
+  test is not a claim of a new remote deployment. Keep report publication
+  unchecked for confidential boards when the repository is public.
+- Source review: six historical commits, main branch, all listed changed
+  files, and one existing synthetic fixture issue reviewed; no common secret
+  patterns detected. This is a bounded review, not a guarantee of no secrets.
+
+To re-run public checks: `python3 tests/submission_smoke.py`.

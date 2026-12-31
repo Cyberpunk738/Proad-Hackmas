@@ -129,7 +129,7 @@ def execute(run, payload):
         if payload.get("publish_report"):
             try:
                 issue = github("/repos/Cyberpunk738/Proad-Hackmas/issues", {"title": "Engineering run " + run.name[:8],
-                    "body": "Private Proad-Hackmas engineering report. Candidate is not manufacturing approval.\n\n```json\n" +
+                    "body": "Proad-Hackmas engineering report (explicitly opted in). Candidate is not manufacturing approval.\n\n```json\n" +
                         json.dumps({k:v for k,v in summary.items() if k != "findings"},indent=2)[:50000]+"\n```"})
                 summary["issue_url"] = issue.get("html_url")
                 event(run, "GitHub report published", issue=summary["issue_url"])

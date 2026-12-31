@@ -1,4 +1,9 @@
-# Proad Hackmas
+# Proad · Hack-mas 2026
+
+**[Live judge demo](https://judge-demo--proad-agent--default--afeez-dev.sprites.app)** · [Test results](TEST_RESULTS.md) · [Submission](SUBMISSION.md)
+
+> Judge demo: a read-only replay of a real Fly.io Sprite execution.
+> The agent uses the rule-based planner; no model subscription is required.
 
 A new isolated hardware-review agent built for Hack-mas 2026. It uses the Fly.io
 Sprites GitHub connector to retrieve KiCad boards from this repository and runs
@@ -22,7 +27,7 @@ python3 agent.py --repo-board fixtures/duplicate-track.kicad_pcb --repair
 
 The second audit exercises the actual GitHub connector when configured. The
 agent can optionally publish its summary as a GitHub issue in this repository
-with `--publish-issue`; it does not update board files in GitHub.
+with `--publish-issue`; it does not update board files in GitHub. Only use this option for intentionally public, non-confidential fixtures when the repository is public.
 
 Each audit creates a unique persistent run directory under `runs/` (override
 with `PROAD_RUNS_DIR`) containing the original board, KiCad DRC output,
@@ -59,7 +64,7 @@ The workspace supports uploaded two-layer KiCad boards and optional matching
 project files, inspection, bounded connector relocation and verified routing,
 and generation of the engine's two supported I²C designs. It persists run
 summaries, traces, previews and verified downloadable artifacts. The GitHub
-report is opt-in and restricted to this repository. Keep the Sprite's URL
+report is opt-in and restricted to this repository. Never publish private board reports to a public repository. Keep the Sprite's URL
 authentication enabled. No public multi-tenant authentication is implemented.
 
 ```sh
@@ -72,13 +77,13 @@ real-world designs, and attempt a bounded connector move. Rejection is a valid
 safety outcome, not a successful repair. The third-party designs are not
 vendored in this repository.
 
-## Codex repair planner
+## Optional Codex repair planner (not used for the submission)
 
 The optional model planner selects one of the engine's prevalidated movement
 candidates. The engine still performs routing and independent ERC/DRC checks.
 If authentication or model selection fails, the engine falls back to rules and
 records that fact. The model does not receive raw board files or arbitrary
-user prompts. Authenticate the Codex CLI in a dedicated private directory
+user prompts. No Codex sign-in is needed for the Hack-mas demonstration. To use the optional model in a future private deployment, authenticate the Codex CLI in a dedicated private directory
 using its official device login, then set `PROAD_CODEX_HOME` for the private
 workspace service. Do not commit credentials or make the workspace public.
 
